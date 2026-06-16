@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulaciones Computacionales - ZIBER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; } /* fondo general más suave */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-btn.active { background-color: #1e40af; color: white; } /* azul más intenso y profesional */
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        table th, table td { border: 1px solid #e2e8f0; padding: 0.5rem; text-align: center; font-size: 0.9rem; }
+        .tabla-loteria th { background-color: #15803d; color: white; } /* verde más sobrio */
+        .regla { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: 1rem 0; font-weight: 600; }
+        .regla span { padding: 0.3rem 0.8rem; border-bottom: 2px dashed #334155; }
+        .resumen { background-color: #f8fafc; border-radius: 0.5rem; padding: 1rem; margin-top: 1rem; }
+
+        /* --- NUEVOS ESTILOS SOLO PARA EL ENCABEZADO --- */
+        .encabezado-principal {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); /* degradado azul elegante */
+            color: white !important;
+            box-shadow: 0 8px 20px rgba(30, 58, 138, 0.18);
+            border: none;
+        }
+        .encabezado-principal p {
+            color: #e0f2fe !important; /* texto claro y legible */
+        }
+        .encabezado-principal h1 {
+            color: #ffffff !important;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 max-w-5xl mx-auto">
+    <!-- Encabezado con Autor — AHORA CON ESTILO MEJORADO -->
+    <header class="encabezado-principal rounded-xl shadow-md p-6 mb-8 text-center">
+        <p class="text-lg mb-2">👤 Autor: <strong>ZIBEON MAMANI GUTIERREZ</strong></p>
+        <h1 class="text-[clamp(1.8rem,3vw,2.5rem)] font-bold">Simulaciones Computacionales</h1>
+        <p class="mt-2">Lotería • Tienda de Videos • Paradas de Autobús</p>
+        <p class="text-sm opacity-90 mt-1">Entrega: Estructura modular, documentación y resultados tabulados</p>
+    </header>
+
+    <!-- RESTO DEL CÓDIGO IGUAL — NAVEGACIÓN, SECCIONES Y SCRIPTS -->
+    <div class="flex flex-wrap gap-2 mb-6">
+        <button class="tab-btn active px-5 py-2 rounded-lg font-medium transition" data-tab="loteria">
+            <i class="fa fa-ticket mr-2"></i>Lotería
+        </button>
+        <button class="tab-btn px-5 py-2 rounded-lg font-medium bg-white hover:bg-slate-100 transition" data-tab="tienda">
+            <i class="fa fa-film mr-2"></i>Tienda de Videos
+        </button>
+        <button class="tab-btn px-5 py-2 rounded-lg font-medium bg-white hover:bg-slate-100 transition" data-tab="bus">
+            <i class="fa fa-bus mr-2"></i>Paradas de Bus
+        </button>
+    </div>
+
+    <!-- 1. SIMULACIÓN DE LOTERÍA — IGUAL A LA IMAGEN -->
+    <section id="loteria" class="tab-content active bg-white rounded-xl shadow-md p-6">
+        <h2 class="text-2xl font-semibold text-red-700 mb-2">🎰 Solución por Simulación: Lotería EL ALTO</h2>
+        <p class="text-slate-600 mb-4">Simulación de 10 tarjetas, regla: 0 ————$1————0.5————$5————1</p>
+
+        <div class="regla">
+            <span>0</span>
+            <span>$1</span>
+            <span>0.5</span>
+            <span>$5</span>
+            <span>1</span>
+        </div>
+
+        <button onclick="generarSimulacionLoteria()" class="w-full md:w-auto bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-lg font-medium transition mb-5">
+            Generar 10 Tarjetas
+        </button>
+
+        <div class="overflow-x-auto">
+            <table class="tabla-loteria">
+                <thead>
+                    <tr>
+                        <th>Nro. De tarjeta</th>
+                        <th colspan="2">Fila 1</th>
+                        <th colspan="2">Fila 2</th>
+                        <th colspan="2">Fila 3</th>
+                        <th>Ganancia</th>
+                    </tr>
+                    <tr>
+                        <th></th>
+                        <th># aleatorio</th>
+                        <th>$1 / $5</th>
+                        <th># aleatorio</th>
+                        <th>$1 / $5</th>
+                        <th># aleatorio</th>
+                        <th>$1 / $5</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpoLoteria"></tbody>
+            </table>
+        </div>
+
+        <div class="text-right font-bold text-lg mt-3 pr-4">
+            Ganancia Esperada GE = <span id="gananciaEsperada">—</span>
+        </div>
+    </section>
+
+    <!-- 2. TIENDA DE VIDEOS -->
+    <section id="tienda" class="tab-content bg-white rounded-xl shadow-md p-6">
+        <h2 class="text-2xl font-semibold text-purple-700 mb-4">📼 Simulación: Tienda de Videos</h2>
+        <p class="text-slate-600 mb-5">Modelo de colas M/M/1: llegada aleatoria y atención de clientes, con cálculo de estadísticas operativas.</p>
+
+        <div class="grid md:grid-cols-2 gap-4 mb-5">
+            <div>
+                <label class="block mb-2 font-medium">Tiempo promedio entre llegadas (min):</label>
+                <input type="number" id="tLlegada" value="8" min="1" class="w-full border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+                <label class="block mb-2 font-medium">Tiempo promedio de atención (min):</label>
+                <input type="number" id="tAtencion" value="6" min="1" class="w-full border border-slate-300 rounded-lg p-2">
+            </div>
+        </div>
+
+        <button onclick="simularTienda()" class="w-full md:w-auto bg-purple-600 hover:bg-purple-700 text-white px-6 py-2.5 rounded-lg font-medium transition mb-5">
+            Ejecutar Simulación (10 clientes)
+        </button>
+
+        <h3 class="font-semibold text-lg mb-2">Registro Detallado</h3>
+        <div class="overflow-x-auto mb-4">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th><th>Hora Llegada</th><th>Tiempo Espera</th><th>Inicio Atención</th><th>Duración</th><th>Fin Atención</th><th>Tiempo Total</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaTienda"></tbody>
+            </table>
+        </div>
+
+        <div class="resumen">
+            <h3 class="font-semibold mb-2">📊 Resumen Estadístico</h3>
+            <table>
+                <thead>
+                    <tr><th>Indicador</th><th>Valor Promedio (min)</th></tr>
+                </thead>
+                <tbody id="resumenTienda"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- 3. PARADAS DE BUS -->
+    <section id="bus" class="tab-content bg-white rounded-xl shadow-md p-6">
+        <h2 class="text-2xl font-semibold text-green-700 mb-4">🚌 Simulación: Paradas de Autobús</h2>
+        <p class="text-slate-600 mb-5">Se generan <strong>exactamente 10 llegadas de autobús</strong> como registros de eventos, con cálculo de colas y métricas.</p>
+
+        <div class="grid md:grid-cols-3 gap-4 mb-5">
+            <div>
+                <label class="block mb-2 font-medium">Intervalo entre buses (min):</label>
+                <input type="number" id="intBus" value="15" min="5" class="w-full border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+                <label class="block mb-2 font-medium">Tasa llegada pasajeros (por min):</label>
+                <input type="number" id="tasaPasajeros" value="2" min="0.5" step="0.1" class="w-full border border-slate-300 rounded-lg p-2">
+            </div>
+            <div>
+                <label class="block mb-2 font-medium">Capacidad del bus:</label>
+                <input type="number" id="capBus" value="40" min="10" class="w-full border border-slate-300 rounded-lg p-2">
+            </div>
+        </div>
+
+        <button onclick="simularBus()" class="w-full md:w-auto bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-lg font-medium transition mb-5">
+            Iniciar Simulación
+        </button>
+
+        <h3 class="font-semibold text-lg mb-2">📋 Registro de Eventos (10 llegadas)</h3>
+        <div class="overflow-x-auto mb-4">
+            <table>
+                <thead>
+                    <tr><th>N° Bus</th><th>Tiempo (min)</th><th>Pasajeros que suben</th><th>Cola restante</th></tr>
+                </thead>
+                <tbody id="tablaBus"></tbody>
+            </table>
+        </div>
+
+        <div class="resumen">
+            <h3 class="font-semibold mb-2">📊 Resumen Operativo</h3>
+            <table>
+                <thead>
+                    <tr><th>Métrica</th><th>Resultado</th></tr>
+                </thead>
+                <tbody id="resumenBus"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Pie de página -->
+    <footer class="mt-10 text-center text-slate-500 text-sm">
+        <p>Simulaciones desarrolladas por Zibeon M.Gutierrez / Investigación Operativa 2</p>
+    </footer>
+
+    <!-- Código JavaScript — IGUAL, SIN CAMBIOS -->
+    <script>
+        // Navegación entre pestañas
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(b => {b.classList.remove('active'); b.classList.add('bg-white','hover:bg-slate-100');});
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                btn.classList.add('active');
+                btn.classList.remove('bg-white','hover:bg-slate-100');
+            });
+        });
+
+        // ====== LOTERÍA — IGUAL A LA IMAGEN ======
+        function asignarApuesta(valor){
+            return valor < 0.5 ? 1 : 5;
+        }
+        function generarSimulacionLoteria(){
+            const TOTAL = 10;
+            let cuerpo = '';
+            let sumaGanancia = 0;
+
+            for(let i=1; i<=TOTAL; i++){
+                // 3 números aleatorios por fila
+                let f1 = Math.random();
+                let f2 = Math.random();
+                let f3 = Math.random();
+
+                let a1 = asignarApuesta(f1);
+                let a2 = asignarApuesta(f2);
+                let a3 = asignarApuesta(f3);
+
+                // Ganancia: solo si las 3 filas son iguales
+                let g = (a1 === a2 && a2 === a3) ? a1 : 0;
+                sumaGanancia += g;
+
+                cuerpo += `<tr>
+                    <td>${i}</td>
+                    <td>${f1.toFixed(6)}</td><td>${a1}</td>
+                    <td>${f2.toFixed(6)}</td><td>${a2}</td>
+                    <td>${f3.toFixed(6)}</td><td>${a3}</td>
+                    <td>${g}</td>
+                </tr>`;
+            }
+            document.getElementById('cuerpoLoteria').innerHTML = cuerpo;
+            // GE = total ÷ 10
+            let GE = sumaGanancia / 10;
+            document.getElementById('gananciaEsperada').textContent = `${GE.toFixed(1)}`;
+        }
+
+        // ====== TIENDA DE VIDEOS ======
+        function exp(media){ return -media * Math.log(Math.random()); }
+        function simularTienda(){
+            let tLleg = parseInt(document.getElementById('tLlegada').value);
+            let tAtenc = parseInt(document.getElementById('tAtencion').value);
+            let n = 10, reloj=0, libre=0, totalEspera=0, totalSistema=0;
+            let cuerpoTabla = '';
+
+            for(let i=1;i<=n;i++){
+                reloj += exp(tLleg);
+                let espera = Math.max(0, libre - reloj);
+                let inicio = reloj + espera;
+                let dur = exp(tAtenc);
+                let fin = inicio + dur;
+                let sist = fin - reloj;
+
+                libre = fin;
+                totalEspera += espera; totalSistema += sist;
+
+                cuerpoTabla += `<tr>
+                    <td>${i}</td><td>${reloj.toFixed(1)}</td><td>${espera.toFixed(1)}</td>
+                    <td>${inicio.toFixed(1)}</td><td>${dur.toFixed(1)}</td><td>${fin.toFixed(1)}</td><td>${sist.toFixed(1)}</td>
+                </tr>`;
+            }
+            document.getElementById('tablaTienda').innerHTML = cuerpoTabla;
+            document.getElementById('resumenTienda').innerHTML = `
+                <tr><td>Tiempo promedio de espera</td><td>${(totalEspera/n).toFixed(2)} min</td></tr>
+                <tr><td>Tiempo promedio total en local</td><td>${(totalSistema/n).toFixed(2)} min</td></tr>
+                <tr><td>Factor de utilización</td><td>${(tAtenc/tLleg*100).toFixed(1)} %</td></tr>
+            `;
+        }
+
+        // ====== PARADAS DE BUS ======
+        function simularBus(){
+            let intBus = parseInt(document.getElementById('intBus').value);
+            let tasaP = parseFloat(document.getElementById('tasaPasajeros').value);
+            let cap = parseInt(document.getElementById('capBus').value);
+            
+            let reloj = 0, cola = 0, totalEspera = 0, atendidos = 0, llenos = 0;
+            let cuerpoTabla = '';
+            const CANTIDAD_BUSES = 10;
+
+            for(let bus=1; bus<=CANTIDAD_BUSES; bus++){
+                let deltaTiempo = exp(intBus);
+                reloj += deltaTiempo;
+                let nuevos = Math.round(tasaP * deltaTiempo);
+                cola += nuevos;
+                totalEspera += cola * deltaTiempo;
+
+                let suben = Math.min(cola, cap);
+                cola -= suben;
+                atendidos += suben;
+                if(suben >= cap) llenos++;
+
+                cuerpoTabla += `<tr>
+                    <td>${bus}</td><td>${reloj.toFixed(1)}</td><td>${suben}</td><td>${cola}</td>
+                </tr>`;
+            }
+            document.getElementById('tablaBus').innerHTML = cuerpoTabla;
+            document.getElementById('resumenBus').innerHTML = `
+                <tr><td>Total pasajeros atendidos</td><td>${atendidos}</td></tr>
+                <tr><td>Tiempo medio de espera estimado</td><td>${(totalEspera/(atendidos||1)).toFixed(1)} min</td></tr>
+                <tr><td>Buses con capacidad completa</td><td>${llenos}</td></tr>
+                <tr><td>Tiempo total simulado</td><td>${reloj.toFixed(1)} min</td></tr>
+            `;
+        }
+    </script>
+</body>
+</html>
